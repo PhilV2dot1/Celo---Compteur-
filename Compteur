@@ -1,0 +1,46 @@
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+contract Compteur100 {
+    uint public compteur = 0;
+    address public dernierParticipant;
+    mapping(address => uint) public participations;
+    address[] public joueurs;
+
+    event CompteurIncrement(address indexed joueur, uint nouveau);
+    event JeuTermine(uint final);
+    event JeuReinitialise(address par);
+
+    modifier pasDeuxFois() {
+        require(msg.sender != dernierParticipant, "Attends ton tour !");
+        _;
+    }
+
+    function incrementer() external pasDeuxFois {
+        require(compteur < 100, "Jeu termine !");
+        compteur++;
+        dernierParticipant = msg.sender;
+
+        if (participations[msg.sender] == 0) joueurs.push(msg.sender);
+        participations[msg.sender]++;
+
+        emit CompteurIncrement(msg.sender, compteur);
+
+        if (compteur == 100) {
+            emit JeuTermine(100);
+            compteur = 0;               // auto-reset
+            delete dernierParticipant;
+            emit JeuReinitialise(address(0));
+        }
+    }
+
+    function reinitialiser() external {
+        require(compteur == 100, "Pas encore 100");
+        compteur = 0;
+        delete dernierParticipant;
+        emit JeuReinitialise(msg.sender);
+    }
+
+    function forcerReinitialisation() external {
+        compteur = 0;
+        delete dernier
